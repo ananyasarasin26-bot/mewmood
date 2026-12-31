@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mewmood — ช่องทางโอนเงิน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6EFEA;
+      --card: #FBF6F3;
+      --line: #E7DDD6;
+      --ink: #5A4A44;
+      --muted: #8E7D76;
+      --pill: #EFE6E0;
+      --btn: #D8C9C3;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .deco {
+      position: fixed;
+      pointer-events: none;
+      font-size: 22px;
+      opacity: 0.35;
+      z-index: 1;
+    }
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 110px;
+    }
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(90, 74, 68, 0.05);
+    }
+    .banner {
+      width: 100%;
+      height: 132px;
+      border-radius: 20px;
+      object-fit: cover;
+      background: linear-gradient(135deg, #F5DCE3, #EFE6E0);
+      display: block;
+      margin-bottom: 12px;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 6px;
+    }
+    .avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid #fff;
+      background: #F5DCE3;
+      flex-shrink: 0;
+    }
+    .shop-title { margin: 0; font-size: 21px; font-weight: 700; }
+    .bio { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); white-space: pre-line; }
+    .link-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .link-btn {
+      text-decoration: none;
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 11px 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .section-head {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .pay-item {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 22px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .qr-img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 18px;
+      display: block;
+      margin: 0 auto 12px;
+      background: #F8EFEF;
+    }
+    .copy-btn {
+      border: 1px solid var(--line);
+      background: var(--pill);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .music-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 50;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--pill);
+      color: var(--ink);
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(90, 74, 68, 0.14);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(90, 74, 68, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 18px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--btn);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-light { background: var(--card); }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 150;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="deco" style="top:12%;left:6%;">🌹</div>
+  <div class="deco" style="top:34%;right:7%;">🐇</div>
+  <div class="deco" style="top:68%;left:8%;">🌹</div>
+
+  <main class="wrap">
+    <div class="top-actions">
+      <button class="chip" type="button" onclick="openNoticeIfEnabled()">ประกาศ</button>
+      <button class="chip" type="button" onclick="openPinModal()">หลังบ้าน</button>
+    </div>
+
+    <section class="card">
+      <img id="vBanner" class="banner" alt="banner" />
+      <div class="profile-row">
+        <img id="vAvatar" class="avatar" alt="avatar" />
+        <div>
+          <h1 id="vName" class="shop-title">Mewmood</h1>
+          <p id="vBio" class="bio"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="link-grid">
+      <a id="vLink1" class="link-btn" target="_blank" rel="noopener">LINE</a>
+      <a id="vLink2" class="link-btn" target="_blank" rel="noopener">IG</a>
+    </div>
+
+    <section class="card">
+      <h2 class="section-head">ช่องทางโอนเงิน</h2>
+      <div id="payList"></div>
+    </section>
+  </main>
+
+  <button id="musicFab" class="music-fab" type="button" onclick="toggleAudio()">♫</button>
+  <audio id="audioPlayer" loop></audio>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">ยืนยันรหัสผ่าน</h3>
+      <div class="field">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="กรอกรหัสผ่าน" />
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn btn-light" type="button" onclick="closeModal('pinModal')">ยกเลิก</button>
+        <button class="btn" type="button" onclick="checkPin()">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">โปรไฟล์ & ลิงก์</h3>
+      <div class="profile-row">
+        <img id="admAvatarPreview" class="avatar" alt="avatar" />
+        <label class="btn btn-light">↑ รูปโปรไฟล์<input type="file" accept="image/*" hidden onchange="readFile(this, 'avatar')" /></label>
+      </div>
+      <img id="admBannerPreview" class="banner" alt="banner" />
+      <div style="margin-bottom:10px;">
+        <label class="btn btn-light">↑ แบนเนอร์ (รูป)<input type="file" accept="image/*" hidden onchange="readFile(this, 'banner')" /></label>
+      </div>
+      <div class="field">
+        <label id="musicLabelText">เพลงหน้าร้าน: ยังไม่มี</label>
+        <label class="btn btn-light">↑ อัปโหลดเพลง (mp4/mp3)<input type="file" accept="audio/*,video/mp4" hidden onchange="readMusic(this)" /></label>
+      </div>
+      <div class="field"><label>ชื่อร้าน</label><input id="admName" type="text" /></div>
+      <div class="field"><label>Bio</label><textarea id="admBio" rows="2"></textarea></div>
+      <div class="row-2">
+        <div class="field"><label>ชื่อปุ่ม 1</label><input id="admL1Name" type="text" /></div>
+        <div class="field"><label>ลิงก์ปุ่ม 1</label><input id="admL1Url" type="text" /></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>ชื่อปุ่ม 2</label><input id="admL2Name" type="text" /></div>
+        <div class="field"><label>ลิงก์ปุ่ม 2</label><input id="admL2Url" type="text" /></div>
+      </div>
+      <div class="pay-item">
+        <div class="switch-row">
+          <span>ประกาศตอนเข้าเว็บ</span>
+          <input id="admNoticeOn" type="checkbox" />
+        </div>
+        <textarea id="admNoticeText" rows="3"></textarea>
+      </div>
+      <div style="margin-bottom:14px;">
+        <button class="btn" type="button" onclick="saveProfile()">บันทึก</button>
+      </div>
+
+      <div class="pay-item">
+        <h3 style="margin:0 0 10px;">บัญชีรับโอน</h3>
+        <div id="admAccountsList"></div>
+        <button class="btn btn-light" type="button" onclick="addAccount()">+ เพิ่มบัญชี</button>
+        <hr style="border:none;border-top:1px solid var(--line);margin:12px 0;" />
+        <div class="switch-row"><span>โน้ตสลิป</span><input id="admNoteOn" type="checkbox" /></div>
+        <div class="field"><label>ข้อความโน้ตสลิป</label><textarea id="admNoteText" rows="2"></textarea></div>
+        <button class="btn" type="button" onclick="saveAccounts()">บันทึกบัญชี</button>
+      </div>
+
+      <div class="pay-item">
+        <h4 style="margin:0 0 8px;">เปลี่ยนรหัสผ่าน</h4>
+        <div class="field"><input id="newPinInput" type="password" placeholder="รหัสใหม่ (อย่างน้อย 4 ตัว)" /></div>
+        <button class="btn" type="button" onclick="saveNewPin()">บันทึกรหัสใหม่</button>
+      </div>
+
+      <div style="text-align:right;">
+        <button class="btn btn-light" type="button" onclick="closeModal('adminModal')">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notice Modal -->
+  <div id="noticeModal" class="modal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">ประกาศจากร้าน</h3>
+      <p id="noticeBody" style="white-space:pre-line;"></p>
+      <div style="text-align:right;"><button class="btn" type="button" onclick="closeModal('noticeModal')">รับทราบ</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DATA_KEY = "mewmood_pay_only_v1";
+    const PIN_KEY = "mewmood_pin_v1";
+
+    const DEFAULT_STATE = {
+      name: "Mewmood",
+      bio: "♡ พร้อมรับยอด · โอนแล้วส่งสลิปได้เลย",
+      avatar: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="60" fill="#F6DCE2"/><circle cx="60" cy="65" r="26" fill="#fff"/></svg>`),
+      banner: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F6DCE2"/><stop offset="100%" stop-color="#EFE6E0"/></linearGradient></defs><rect width="600" height="220" fill="url(#g)"/></svg>`),
+      musicName: "",
+      musicData: "",
+      link1Name: "LINE",
+      link1Url: "https://line.me",
+      link2Name: "IG",
+      link2Url: "https://instagram.com",
+      noticeOn: false,
+      noticeText: "แจ้งรายละเอียดการโอนเงินและส่งสลิป",
+      noteOn: true,
+      noteText: "ซื้อขายกับ Mewmood ♡",
+      accounts: [
+        { bank: "ธนาคาร : กรุงเทพ", holder: "อนัญญา", number: "2705-319-065", qr: "" },
+        { bank: "วอลเล็ต", holder: "อนัญญา", number: "093-570-7069", qr: "" }
+      ]
+    };
+
+    let state = { ...DEFAULT_STATE };
+    try {
+      const s = JSON.parse(localStorage.getItem(DATA_KEY) || "null");
+      if (s) state = { ...DEFAULT_STATE, ...s, accounts: Array.isArray(s.accounts) ? s.accounts : DEFAULT_STATE.accounts };
+    } catch {}
+
+    function getPin() { return localStorage.getItem(PIN_KEY) || "2626"; }
+    function saveState() {
+      try { localStorage.setItem(DATA_KEY, JSON.stringify(state)); } catch { toast("ไฟล์ใหญ่เกินความจำเครื่อง"); }
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function render() {
+      document.getElementById("vName").textContent = state.name;
+      document.getElementById("vBio").textContent = state.bio;
+      document.getElementById("vAvatar").src = state.avatar;
+      document.getElementById("vBanner").src = state.banner;
+      document.getElementById("vLink1").textContent = state.link1Name || "LINE";
+      document.getElementById("vLink1").href = state.link1Url || "#";
+      document.getElementById("vLink2").textContent = state.link2Name || "IG";
+      document.getElementById("vLink2").href = state.link2Url || "#";
+      document.getElementById("musicLabelText").textContent = "เพลงหน้าร้าน: " + (state.musicName || "ยังไม่มี");
+
+      let html = "";
+      state.accounts.forEach((a) => {
+        html += `
+          <div class="pay-item">
+            ${a.qr ? `<img class="qr-img" src="${a.qr}" alt="QR" />` : ""}
+            <div style="font-weight:700;">${a.bank}</div>
+            <div style="color:var(--muted);font-size:13px;">${a.holder}</div>
+            <div style="font-weight:700;font-size:16px;margin-top:4px;">${a.number}</div>
+            <button class="copy-btn" type="button" onclick="copyText('${String(a.number).replace(/'/g, "")}')">คัดลอกเลขบัญชี</button>
+          </div>`;
+      });
+      if (state.noteOn) {
+        html += `
+          <div class="pay-item">
+            <div style="font-weight:700;">โน้ตสลิป ♡</div>
+            <div style="margin-top:4px;">${state.noteText}</div>
+            <button class="copy-btn" type="button" onclick="copyText('${String(state.noteText).replace(/'/g, "")}')">คัดลอกโน้ตสลิป</button>
+          </div>`;
+      }
+      document.getElementById("payList").innerHTML = html;
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(() => toast("คัดลอกแล้ว: " + txt)).catch(() => fallbackCopy(txt));
+      } else fallbackCopy(txt);
+    }
+    function fallbackCopy(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("คัดลอกแล้ว: " + txt); } catch { toast("คัดลอกไม่สำเร็จ"); }
+      ta.remove();
+    }
+
+    function openNoticeIfEnabled() {
+      if (!state.noticeOn) return toast("ไม่ได้เปิดประกาศไว้ค่ะ");
+      document.getElementById("noticeBody").textContent = state.noticeText;
+      document.getElementById("noticeModal").classList.add("open");
+    }
+    function openPinModal() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function checkPin() {
+      if (document.getElementById("pinInput").value.trim() !== getPin()) return toast("รหัสไม่ถูกต้องค่ะ");
+      closeModal("pinModal");
+      fillAdmin();
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function fillAdmin() {
+      document.getElementById("admAvatarPreview").src = state.avatar;
+      document.getElementById("admBannerPreview").src = state.banner;
+      document.getElementById("admName").value = state.name;
+      document.getElementById("admBio").value = state.bio;
+      document.getElementById("admL1Name").value = state.link1Name;
+      document.getElementById("admL1Url").value = state.link1Url;
+      document.getElementById("admL2Name").value = state.link2Name;
+      document.getElementById("admL2Url").value = state.link2Url;
+      document.getElementById("admNoticeOn").checked = !!state.noticeOn;
+      document.getElementById("admNoticeText").value = state.noticeText;
+      document.getElementById("admNoteOn").checked = !!state.noteOn;
+      document.getElementById("admNoteText").value = state.noteText;
+      renderAdmAccounts();
+    }
+
+    function renderAdmAccounts() {
+      document.getElementById("admAccountsList").innerHTML = state.accounts.map((a, i) => `
+        <div class="pay-item">
+          ${a.qr ? `<img class="qr-img" src="${a.qr}" alt="qr" />` : ""}
+          <div style="margin-bottom:8px;">
+            <label class="btn btn-light">↑ อัปโหลด QR Code<input type="file" accept="image/*" hidden onchange="readQr(this,${i})" /></label>
+          </div>
+          <div class="field"><label>ชื่อธนาคาร / วอลเล็ต</label><input value="${a.bank}" onchange="state.accounts[${i}].bank=this.value" /></div>
+          <div class="field"><label>ชื่อบัญชี</label><input value="${a.holder}" onchange="state.accounts[${i}].holder=this.value" /></div>
+          <div class="field"><label>เลขบัญชี</label><input value="${a.number}" onchange="state.accounts[${i}].number=this.value" /></div>
+          <button class="btn btn-light" type="button" onclick="removeAccount(${i})">🗑 ลบบัญชี</button>
+        </div>
+      `).join("");
+    }
+
+    function addAccount() { state.accounts.push({ bank: "ธนาคารใหม่", holder: "", number: "", qr: "" }); renderAdmAccounts(); }
+    function removeAccount(i) { state.accounts.splice(i, 1); renderAdmAccounts(); }
+
+    function readFile(input, key) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state[key] = r.result;
+        document.getElementById(key === "avatar" ? "admAvatarPreview" : "admBannerPreview").src = r.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function readQr(input, i) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { state.accounts[i].qr = r.result; renderAdmAccounts(); };
+      r.readAsDataURL(f);
+    }
+    function readMusic(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        state.musicName = f.name;
+        state.musicData = r.result;
+        document.getElementById("musicLabelText").textContent = "เพลงหน้าร้าน: " + f.name;
+        toast("อัปโหลดเพลงแล้วค่ะ");
+      };
+      r.readAsDataURL(f);
+    }
+
+    function saveProfile() {
+      state.name = document.getElementById("admName").value.trim() || "Mewmood";
+      state.bio = document.getElementById("admBio").value;
+      state.link1Name = document.getElementById("admL1Name").value.trim() || "LINE";
+      state.link1Url = document.getElementById("admL1Url").value.trim();
+      state.link2Name = document.getElementById("admL2Name").value.trim() || "IG";
+      state.link2Url = document.getElementById("admL2Url").value.trim();
+      state.noticeOn = document.getElementById("admNoticeOn").checked;
+      state.noticeText = document.getElementById("admNoticeText").value;
+      saveState(); render(); toast("บันทึกโปรไฟล์แล้วค่ะ");
+    }
+
+    function saveAccounts() {
+      state.noteOn = document.getElementById("admNoteOn").checked;
+      state.noteText = document.getElementById("admNoteText").value;
+      saveState(); render(); toast("บันทึกบัญชีแล้วค่ะ");
+    }
+
+    function saveNewPin() {
+      const p = document.getElementById("newPinInput").value.trim();
+      if (p.length < 4) return toast("รหัสอย่างน้อย 4 ตัวค่ะ");
+      localStorage.setItem(PIN_KEY, p);
+      document.getElementById("newPinInput").value = "";
+      toast("เปลี่ยนรหัสผ่านแล้วค่ะ");
+    }
+
+    let pianoTimer = null;
+    function toggleAudio() {
+      const player = document.getElementById("audioPlayer");
+      if (state.musicData) {
+        if (player.src !== state.musicData) player.src = state.musicData;
+        if (player.paused) { player.play().catch(() => {}); toast("กำลังเล่นเพลง"); }
+        else { player.pause(); toast("หยุดเพลง"); }
+        return;
+      }
+      if (pianoTimer) { clearInterval(pianoTimer); pianoTimer = null; toast("หยุดเปียโน"); return; }
+      const notes = [523.25, 659.25, 783.99, 987.77, 880, 783.99];
+      let idx = 0;
+      const play = () => {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!window._ac) window._ac = new Ctx();
+        const o = window._ac.createOscillator(), g = window._ac.createGain();
+        o.type = "triangle"; o.frequency.value = notes[idx++ % notes.length];
+        g.gain.setValueAtTime(0.07, window._ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, window._ac.currentTime + 0.9);
+        o.connect(g); g.connect(window._ac.destination); o.start(); o.stop(window._ac.currentTime + 0.95);
+      };
+      play();
+      pianoTimer = setInterval(play, 650);
+      toast("เล่นเปียโนพาสเทล");
+    }
+
+    render();
+  </script>
+</body>
+</html>
